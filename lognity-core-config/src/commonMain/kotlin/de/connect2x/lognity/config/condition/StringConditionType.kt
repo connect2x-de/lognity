@@ -13,14 +13,14 @@ enum class StringConditionType { // @formatter:off
     ENDS_WITH,
     NOT_ENDS_WITH;
 
-    operator fun invoke(s: String, value: String): Boolean = when (this) {
+    operator fun invoke(s: String?, value: String): Boolean = when (this) {
         EQUALS -> s == value
         NOT_EQUALS -> s != value
-        CONTAINS -> value in s
-        NOT_CONTAINS -> value !in s
-        STARTS_WITH -> s.startsWith(value)
-        NOT_STARTS_WITH -> !s.startsWith(value)
-        ENDS_WITH -> s.endsWith(value)
-        NOT_ENDS_WITH -> !s.endsWith(value)
+        CONTAINS -> s?.contains(value) == true
+        NOT_CONTAINS -> s?.contains(value) != true
+        STARTS_WITH -> s?.startsWith(value) == true
+        NOT_STARTS_WITH -> s?.startsWith(value) != true
+        ENDS_WITH -> s?.endsWith(value) == true
+        NOT_ENDS_WITH -> s?.endsWith(value) != true
     }
 } // @formatter:on

@@ -8,6 +8,8 @@ import de.connect2x.lognity.api.logger.Logger
 import de.connect2x.lognity.api.logger.MessageProvider
 import de.connect2x.lognity.api.marker.Marker
 import de.connect2x.lognity.config.SerializableConfig
+import de.connect2x.lognity.config.override.CoroutineNameOverrideCondition
+import de.connect2x.lognity.config.override.LoggerNameOverrideCondition
 import de.connect2x.lognity.config.serialization.RefOrValue
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
@@ -120,15 +122,47 @@ class CoreConditionTest {
     }
 
     @Test
-    fun `Missing context names never match including negated comparisons`() {
+    fun `Missing context names match only negated comparisons in filters and overrides`() {
         val withoutLoggerName = TestLogger(Context { value(Logger.CoroutineName("value")) })
         val withoutCoroutineName = TestLogger(Context { value(Logger.Name("value")) })
+        val negativeTypes =
+            setOf(
+                StringConditionType.NOT_EQUALS,
+                StringConditionType.NOT_CONTAINS,
+                StringConditionType.NOT_STARTS_WITH,
+                StringConditionType.NOT_ENDS_WITH,
+            )
 
         for (type in StringConditionType.entries) {
-            val loggerName = LoggerNameCondition(RefOrValue.Value(type), RefOrValue.Value("value"))
-            val coroutineName = CoroutineNameCondition(RefOrValue.Value(type), RefOrValue.Value("value"))
-            assertFalse(loggerName(withoutLoggerName, Level.INFO, "value", null), "$type")
-            assertFalse(coroutineName(withoutCoroutineName, Level.INFO, "value", null), "$type")
+            for (value in listOf("", "value")) {
+                val operation = RefOrValue.Value(type)
+                val operand = RefOrValue.Value(value)
+                val expected = type in negativeTypes
+                val loggerName = LoggerNameCondition(operation, operand)
+                val coroutineName = CoroutineNameCondition(operation, operand)
+                val loggerOverride = LoggerNameOverrideCondition(operation, operand)
+                val coroutineOverride = CoroutineNameOverrideCondition(operation, operand)
+                assertEquals(
+                    expected,
+                    loggerName(withoutLoggerName, Level.INFO, "value", null),
+                    "$type: '$value'",
+                )
+                assertEquals(
+                    expected,
+                    coroutineName(withoutCoroutineName, Level.INFO, "value", null),
+                    "$type: '$value'",
+                )
+                assertEquals(
+                    expected,
+                    loggerOverride(withoutLoggerName, Level.INFO, null),
+                    "$type: '$value'",
+                )
+                assertEquals(
+                    expected,
+                    coroutineOverride(withoutCoroutineName, Level.INFO, null),
+                    "$type: '$value'",
+                )
+            }
         }
     }
 

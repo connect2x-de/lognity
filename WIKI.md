@@ -414,6 +414,10 @@ The following table illustrates all conditions available from the `lognity-confi
 | `coroutine_name` | `condition`, `value` | `EQUALS`, `NOT_EQUALS`, `CONTAINS`, `NOT_CONTAINS`, `STARTS_WITH`, `NOT_STARTS_WITH`, `ENDS_WITH`, `NOT_ENDS_WITH`                                 | True if the condition matches the given value against the name of the current coroutine. |
 | `message`        | `condition`, `value` | `EQUALS`, `NOT_EQUALS`, `CONTAINS`, `NOT_CONTAINS`, `STARTS_WITH`, `NOT_STARTS_WITH`, `ENDS_WITH`, `NOT_ENDS_WITH`                                 | True if the condition matches the given value agsinst the message content.               |
 
+For `logger_name` and `coroutine_name` conditions, a missing name fails positive comparisons (`EQUALS`, `CONTAINS`, `STARTS_WITH`, `ENDS_WITH`) and passes their `NOT_*` counterparts.
+For example, excluding a logger-name prefix with `NOT_STARTS_WITH` still allows unnamed loggers created with `Logger()`.
+An explicitly empty name (`Logger("")`) is a present string and follows normal string comparisons.
+
 #### 3.2.3. Overrides
 
 Override conditions work similarly to filter conditions, except that they do not support any form of joining (as of
