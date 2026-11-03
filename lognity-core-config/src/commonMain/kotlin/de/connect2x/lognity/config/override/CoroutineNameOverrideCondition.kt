@@ -21,7 +21,7 @@ data class CoroutineNameOverrideCondition( // @formatter:off
     val value: RefOrValue<String>
 ) : AbstractSerializableOverrideCondition() { // @formatter:on
     override fun invoke(logger: Logger, level: Level, marker: Marker?): Boolean {
-        val name = logger.context[Logger.CoroutineName]?.name ?: return false
+        val name = logger.context[Logger.CoroutineName]?.name
         val value = this.value.resolve()
         return condition.resolve()(name, value)
     }

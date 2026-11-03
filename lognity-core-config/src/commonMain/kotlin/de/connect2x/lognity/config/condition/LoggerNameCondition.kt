@@ -22,7 +22,7 @@ data class LoggerNameCondition( // @formatter:off
     override val name: RefOrValue<String?> = RefOrValue.Value(null)
 ) : AbstractSerializableCondition() { // @formatter:on
     override fun invoke(logger: Logger, level: Level, message: String, marker: Marker?): Boolean {
-        val name = logger.context[Logger.Name]?.name ?: return false
+        val name = logger.context[Logger.Name]?.name
         val value = this.value.resolve()
         return condition.resolve()(name, value)
     }
