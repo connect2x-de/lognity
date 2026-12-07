@@ -8,6 +8,8 @@ import de.connect2x.conventions.withVersionSuffix
 import org.jetbrains.dokka.gradle.DokkaExtension
 import org.jetbrains.dokka.gradle.DokkaPlugin
 import org.jetbrains.dokka.gradle.engine.plugins.DokkaHtmlPluginParameters
+import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
+import org.jetbrains.kotlin.gradle.targets.js.testing.karma.KotlinKarma
 import java.time.ZonedDateTime
 
 plugins {
@@ -30,6 +32,16 @@ subprojects {
     group = rootProject.group
     version = rootProject.version
     if (System.getenv("WITH_LOCK")?.toBoolean() == true) defaultDependencyLocking()
+
+    val karmaConfigDirectory = rootDir.resolve("karma.config.d")
+
+    tasks.withType<KotlinJsTest>().configureEach {
+        onTestFrameworkSet {
+            if (this is KotlinKarma) {
+                useConfigDirectory(karmaConfigDirectory)
+            }
+        }
+    }
 
     if ("example" in project.name || "benchmarks" in project.name) return@subprojects
 
