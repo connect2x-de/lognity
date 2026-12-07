@@ -5,6 +5,7 @@ package de.connect2x.lognity.logstash
 import de.connect2x.lognity.api.logger.Level
 import io.ktor.network.tls.*
 import io.ktor.network.tls.certificates.*
+import io.ktor.network.tls.extensions.HashAlgorithm
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -126,6 +127,7 @@ class LogstashTlsTest {
         certificate("logstash") {
             password = this@LogstashTlsTest.password
             domains = listOf(domain)
+            hash = HashAlgorithm.SHA256
         }
     }
 
